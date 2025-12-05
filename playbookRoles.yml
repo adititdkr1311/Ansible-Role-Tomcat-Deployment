@@ -1,0 +1,5 @@
+name: Deployment on tomcat using roles
+hosts: webserver
+become: true
+roles:
+  - tomcat 

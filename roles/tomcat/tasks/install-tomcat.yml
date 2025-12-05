@@ -1,0 +1,20 @@
+- name: copy tomcat tar file into worker /tmp directory
+  get_url: url=https://tomcat.apache.org/tomcat/tomcat-9/v9.0.98/bin/apache-tomcat-9.0.98.tar.gz dest=/tmp
+
+- name: Extract the tar
+  unarchive: src=/tmp/apache-tomcat-9.0.98.tar.gz dest=/opt remote_src=yes
+
+- name: Create symlink
+  file: src=/opt/apache-tomcat-9.0.98 path=/opt/tomcat owner=tomcat group=tomcat
+
+- name: Change ownership of tomcat installation
+  file: path=/opt/tomcat/ owner=tomcat group=tomcat mode=0755 state=directory recurse=yes
+
+- name: Create tomcat.service file
+  template: src=tomcat.service.j2 dest=/etc/systemd/system/tomcat.service
+
+- name: enable and start tomcat service
+  systemd: name=tomcat state=started enabled=yes
+
+- name: deploy app
+  get_url: url=https://tomcat.apache.org/tomcat-7.0-doc/appdev/sample/sample.war dest=/opt/tomcat/webapps/
